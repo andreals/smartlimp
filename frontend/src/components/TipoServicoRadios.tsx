@@ -123,8 +123,8 @@ export default function TipoServicoRadios({
                   : 'gap-1 rounded-lg border px-1.5 py-1.5'
               } ${
                 checked
-                  ? 'border-brand-500 bg-gradient-to-b from-brand-50/90 to-white shadow-sm shadow-brand-500/10 ring-1 ring-brand-500/25'
-                  : 'border-slate-200/90 bg-white/80 hover:border-slate-300 hover:bg-slate-50/80'
+                  ? 'border-brand-500 bg-gradient-to-b from-brand-50/90 to-surface shadow-sm shadow-brand-500/10 ring-1 ring-brand-500/25'
+                  : 'border-slate-200/90 bg-surface/80 hover:border-slate-300 hover:bg-slate-50/80'
               }`}
             >
               <input

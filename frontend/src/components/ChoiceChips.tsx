@@ -33,7 +33,7 @@ export default function ChoiceChips<T extends string>({
               className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
                 checked
                   ? 'border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-300/60'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                  : 'border-slate-200 bg-surface text-slate-600 hover:border-slate-300 hover:bg-slate-50'
               }`}
             >
               <input

@@ -140,7 +140,7 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       aria-describedby="faturamento-previsto-ajuda"
-                      className="relative z-[310] flex h-6 w-6 cursor-help items-center justify-center rounded-full border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-slate-400 hover:bg-white hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                      className="relative z-[310] flex h-6 w-6 cursor-help items-center justify-center rounded-full border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-slate-400 hover:bg-surface hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                       aria-label="Como o faturamento previsto é calculado"
                     >
                       ?
@@ -148,7 +148,7 @@ export default function DashboardPage() {
                     <div
                       id="faturamento-previsto-ajuda"
                       role="tooltip"
-                      className="pointer-events-none invisible absolute right-0 top-full z-[320] mt-1 w-[min(17rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-4 text-left text-xs font-normal normal-case leading-relaxed text-slate-600 opacity-0 shadow-xl ring-1 ring-black/10 transition-opacity duration-150 group-hover/tooltip:pointer-events-auto group-hover/tooltip:visible group-hover/tooltip:opacity-100 group-focus-within/tooltip:pointer-events-auto group-focus-within/tooltip:visible group-focus-within/tooltip:opacity-100"
+                      className="pointer-events-none invisible absolute right-0 top-full z-[320] mt-1 w-[min(17rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-surface p-4 text-left text-xs font-normal normal-case leading-relaxed text-slate-600 opacity-0 shadow-xl ring-1 ring-black/10 transition-opacity duration-150 group-hover/tooltip:pointer-events-auto group-hover/tooltip:visible group-hover/tooltip:opacity-100 group-focus-within/tooltip:pointer-events-auto group-focus-within/tooltip:visible group-focus-within/tooltip:opacity-100"
                     >
                       Avulso: soma das comandas de clientes avulsos no período. Mensalistas: valor cheio do pacote para
                       fixos com pacote e comanda no período, mais peças fora do pacote e fixos sem pacote.
@@ -183,7 +183,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section className="card mb-6 overflow-hidden border-slate-200/90 bg-gradient-to-b from-white via-white to-slate-50/60 shadow-card">
+          <section className="card mb-6 overflow-hidden border-slate-200/90 bg-gradient-to-b from-surface via-surface to-slate-50/60 shadow-card">
             <div className="border-b border-slate-100/90 bg-slate-50/50 px-4 py-3 sm:px-5">
               <h2 className="text-base font-semibold text-slate-900">Volume (peças e comandas)</h2>
               <p className="mt-0.5 text-xs text-slate-500">Barras por período · passe o cursor para ver comandas</p>
@@ -198,7 +198,7 @@ export default function DashboardPage() {
           </section>
 
           <div className="mb-6 grid gap-6 lg:grid-cols-2">
-            <section className="card overflow-hidden border-slate-200/90 bg-gradient-to-b from-white to-slate-50/50 shadow-card">
+            <section className="card overflow-hidden border-slate-200/90 bg-gradient-to-b from-surface to-slate-50/50 shadow-card">
               <div className="border-b border-slate-100/90 bg-slate-50/50 px-4 py-3 sm:px-5">
                 <h2 className="text-base font-semibold text-slate-900">Mix de serviço</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
@@ -211,7 +211,7 @@ export default function DashboardPage() {
                 ) : (
                   <>
                     <DashboardMixPieChart mix={data.mix_servico} tipoLabel={tipoServicoLabel} />
-                    <div className="mt-5 overflow-x-auto rounded-xl border border-slate-100 bg-white/80">
+                    <div className="mt-5 overflow-x-auto rounded-xl border border-slate-100 bg-surface/80">
                       <table className="table-base text-sm">
                         <thead>
                           <tr className="bg-slate-50/90">
@@ -240,7 +240,7 @@ export default function DashboardPage() {
               </div>
             </section>
 
-            <section className="card overflow-hidden border-slate-200/90 bg-gradient-to-b from-white to-slate-50/50 shadow-card">
+            <section className="card overflow-hidden border-slate-200/90 bg-gradient-to-b from-surface to-slate-50/50 shadow-card">
               <div className="border-b border-slate-100/90 bg-slate-50/50 px-4 py-3 sm:px-5">
                 <h2 className="text-base font-semibold text-slate-900">Receita por tipo de cliente</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
@@ -253,7 +253,7 @@ export default function DashboardPage() {
                 ) : (
                   <>
                     <DashboardReceitaTipoChart rows={data.receita_por_tipo_cliente} tipoLabel={tipoClienteLabel} />
-                    <div className="mt-4 overflow-x-auto rounded-xl border border-slate-100 bg-white/80">
+                    <div className="mt-4 overflow-x-auto rounded-xl border border-slate-100 bg-surface/80">
                       <table className="table-base text-sm">
                         <thead>
                           <tr className="bg-slate-50/90">
@@ -279,7 +279,7 @@ export default function DashboardPage() {
             </section>
           </div>
 
-          <section className="card mb-6 overflow-hidden border-slate-200/90 bg-gradient-to-b from-white to-slate-50/50 shadow-card">
+          <section className="card mb-6 overflow-hidden border-slate-200/90 bg-gradient-to-b from-surface to-slate-50/50 shadow-card">
             <div className="border-b border-slate-100/90 bg-slate-50/50 px-4 py-3 sm:px-5">
               <h2 className="text-base font-semibold text-slate-900">Ranking de peças (top 10)</h2>
               <p className="mt-0.5 text-xs text-slate-500">Quantidade processada no período</p>
@@ -290,7 +290,7 @@ export default function DashboardPage() {
               ) : (
                 <>
                   <DashboardRankingChart ranking={data.ranking_pecas} />
-                  <div className="mt-4 overflow-x-auto rounded-xl border border-slate-100 bg-white/80">
+                  <div className="mt-4 overflow-x-auto rounded-xl border border-slate-100 bg-surface/80">
                     <table className="table-base text-sm">
                       <thead>
                         <tr className="bg-slate-50/90">
@@ -318,7 +318,7 @@ export default function DashboardPage() {
           </section>
 
           <div className="mb-6 grid gap-6 lg:grid-cols-2">
-            <section className="card overflow-hidden border-slate-200/90 bg-gradient-to-b from-white to-slate-50/50 shadow-card">
+            <section className="card overflow-hidden border-slate-200/90 bg-gradient-to-b from-surface to-slate-50/50 shadow-card">
               <div className="border-b border-slate-100/90 bg-slate-50/50 px-4 py-3 sm:px-5">
                 <h2 className="text-base font-semibold text-slate-900">Clientes por pacote</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
@@ -331,7 +331,7 @@ export default function DashboardPage() {
                 ) : (
                   <>
                     <DashboardPacotesChart rows={data.clientes_por_pacote} />
-                    <div className="mt-4 overflow-x-auto rounded-xl border border-slate-100 bg-white/80">
+                    <div className="mt-4 overflow-x-auto rounded-xl border border-slate-100 bg-surface/80">
                       <table className="table-base text-sm">
                         <thead>
                           <tr className="bg-slate-50/90">

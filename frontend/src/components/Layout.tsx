@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const navMain = [
   { to: '/comanda', label: 'Comanda', icon: 'shopping-cart' },
@@ -117,7 +118,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/75 shadow-soft backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-surface/75 shadow-soft backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
@@ -155,6 +156,7 @@ export default function Layout() {
                 <div className="text-xs text-slate-500">@{usuario?.login}</div>
               </div>
             </div>
+            <ThemeToggle />
             <button type="button" onClick={handleLogout} className="btn-secondary !py-2 !px-3 text-sm">
               Sair
             </button>
@@ -165,7 +167,7 @@ export default function Layout() {
       {open && (
         <button
           type="button"
-          className="fixed inset-0 top-16 z-30 bg-slate-900/40 backdrop-blur-sm transition-opacity lg:hidden"
+          className="fixed inset-0 top-16 z-30 bg-ink/40 backdrop-blur-sm transition-opacity lg:hidden"
           aria-label="Fechar menu"
           onClick={() => setOpen(false)}
         />
@@ -175,10 +177,10 @@ export default function Layout() {
         <aside
           className={`${
             open ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 top-16 z-30 flex w-[min(18rem,100vw-2rem)] flex-col border-r border-slate-200/80 bg-white p-4 shadow-xl transition-transform duration-200 ease-out lg:relative lg:top-0 lg:z-0 lg:h-auto lg:w-64 lg:translate-x-0 lg:flex-shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+          } fixed inset-y-0 left-0 top-16 z-30 flex w-[min(18rem,100vw-2rem)] flex-col border-r border-slate-200/80 bg-surface p-4 shadow-xl transition-transform duration-200 ease-out lg:relative lg:top-0 lg:z-0 lg:h-auto lg:w-64 lg:translate-x-0 lg:flex-shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
         >
           <nav
-            className="flex flex-col gap-1 rounded-2xl border border-slate-200/80 bg-white/90 p-2 shadow-card backdrop-blur-sm lg:sticky lg:top-24"
+            className="flex flex-col gap-1 rounded-2xl border border-slate-200/80 bg-surface/90 p-2 shadow-card backdrop-blur-sm lg:sticky lg:top-24"
             onClick={(e) => e.stopPropagation()}
           >
             {navMain.map((item) => (

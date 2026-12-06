@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts';
 import { formatBRL } from '@/lib/format';
+import { useTheme } from '@/contexts/ThemeContext';
 import type {
   DashboardClientePacote,
   DashboardGranularidade,
@@ -22,11 +23,23 @@ import type {
   DashboardVolume,
 } from '@/types';
 
-const gridStroke = '#e2e8f0';
-const tickFill = '#64748b';
+/** Cores de eixos/grade dependem do tema (atributos SVG não resolvem variáveis CSS de forma confiável). */
+function useChartColors() {
+  const { theme } = useTheme();
+  const dark = theme === 'dark';
+  return {
+    gridStroke: dark ? '#334155' : '#e2e8f0',
+    tickFill: dark ? '#94a3b8' : '#64748b',
+    mutedFill: dark ? '#64748b' : '#94a3b8',
+    sliceStroke: dark ? '#111827' : '#fff',
+  };
+}
+
 const tooltipStyle = {
   borderRadius: 12,
-  border: '1px solid rgb(226 232 240)',
+  border: '1px solid rgb(var(--slate-200))',
+  backgroundColor: 'rgb(var(--surface))',
+  color: 'rgb(var(--slate-800))',
   boxShadow: '0 4px 20px -4px rgba(15, 23, 42, 0.12)',
   fontSize: 13,
 };
@@ -53,6 +66,7 @@ type VolumeChartProps = {
 };
 
 export function DashboardVolumeChart({ volume, granularidade }: VolumeChartProps) {
+  const { gridStroke, tickFill, mutedFill } = useChartColors();
   const chartData = useMemo(
     () =>
       volume.map((v) => ({
@@ -106,7 +120,7 @@ export function DashboardVolumeChart({ volume, granularidade }: VolumeChartProps
               formatter={(value) => (value === 'pecas' ? 'Peças' : 'Comandas')}
             />
             <Bar dataKey="pecas" name="pecas" fill="url(#gestaoVolumeGrad)" radius={[6, 6, 0, 0]} maxBarSize={48} />
-            <Bar dataKey="comandas" name="comandas" fill="#94a3b8" radius={[6, 6, 0, 0]} maxBarSize={48} />
+            <Bar dataKey="comandas" name="comandas" fill={mutedFill} radius={[6, 6, 0, 0]} maxBarSize={48} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -120,6 +134,7 @@ type MixChartProps = {
 };
 
 export function DashboardMixPieChart({ mix, tipoLabel }: MixChartProps) {
+  const { sliceStroke } = useChartColors();
   const chartData = useMemo(
     () =>
       mix.map((m) => ({
@@ -147,7 +162,7 @@ export function DashboardMixPieChart({ mix, tipoLabel }: MixChartProps) {
                 innerRadius="46%"
                 outerRadius="70%"
                 paddingAngle={2}
-                stroke="#fff"
+                stroke={sliceStroke}
                 strokeWidth={2}
               >
                 {chartData.map((_, i) => (
@@ -173,7 +188,7 @@ export function DashboardMixPieChart({ mix, tipoLabel }: MixChartProps) {
           >
             <span className="flex min-w-0 flex-1 items-center gap-2">
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white"
+                className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-surface"
                 style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
               />
               <span className="truncate font-medium text-slate-800">{row.name}</span>
@@ -192,6 +207,7 @@ type ReceitaChartProps = {
 };
 
 export function DashboardReceitaTipoChart({ rows, tipoLabel }: ReceitaChartProps) {
+  const { gridStroke, tickFill } = useChartColors();
   const chartData = useMemo(
     () =>
       rows.map((r) => ({
@@ -243,6 +259,7 @@ type RankingChartProps = {
 };
 
 export function DashboardRankingChart({ ranking }: RankingChartProps) {
+  const { gridStroke, tickFill } = useChartColors();
   const chartData = useMemo(
     () =>
       ranking.map((p) => ({
@@ -292,6 +309,7 @@ type PacotesChartProps = {
 };
 
 export function DashboardPacotesChart({ rows }: PacotesChartProps) {
+  const { gridStroke, tickFill } = useChartColors();
   const chartData = useMemo(
     () =>
       [...rows]

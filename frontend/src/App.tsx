@@ -36,7 +36,7 @@ export default function App() {
         containerStyle={{ zIndex: 400000 }}
         toastOptions={{
           duration: 4000,
-          className: '!bg-white !text-slate-800 !shadow-card !border !border-slate-200/80',
+          className: '!bg-surface !text-slate-800 !shadow-card !border !border-slate-200/80',
           style: { fontSize: '14px', borderRadius: '14px', padding: '12px 16px' },
           success: { iconTheme: { primary: '#059669', secondary: '#fff' } },
           error: { iconTheme: { primary: '#e11d48', secondary: '#fff' } },

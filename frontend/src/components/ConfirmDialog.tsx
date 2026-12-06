@@ -24,12 +24,12 @@ export default function ConfirmDialog({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
       onClick={onCancel}
       role="presentation"
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-surface p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

@@ -370,7 +370,7 @@ export default function ComandaPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total de peças</p>
             <p className="mt-0.5 text-lg font-bold tabular-nums text-slate-900">{totals.totalPecas}</p>
           </div>
-          <div className="stat-tile border-brand-200/60 bg-gradient-to-br from-brand-50/80 to-white py-2.5">
+          <div className="stat-tile border-brand-200/60 bg-gradient-to-br from-brand-50/80 to-surface py-2.5">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-800/80">Valor total</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-brand-700">{formatBRL(totals.total)}</p>
           </div>

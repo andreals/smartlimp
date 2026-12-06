@@ -78,7 +78,7 @@ export default function DateField({ id, label, value, onChange, required }: Prop
         {/* Área do calendário: input nativo por cima (clique real no control) + arte por baixo */}
         <div className="absolute right-1.5 top-1/2 z-10 h-9 w-9 -translate-y-1/2">
           <span
-            className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl border border-slate-200/95 bg-gradient-to-b from-white to-slate-50 text-slate-500 shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/[0.04]"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl border border-slate-200/95 bg-gradient-to-b from-surface to-slate-50 text-slate-500 shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-ink/[0.04]"
             aria-hidden
           >
             <CalendarGlyph className="h-[1.05rem] w-[1.05rem]" />

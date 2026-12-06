@@ -33,7 +33,7 @@ export default function Modal({ open, onClose, title, subtitle, children, size =
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200000] flex items-start justify-center overflow-y-auto bg-slate-900/45 p-4 pt-8 pb-12 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[200000] flex items-start justify-center overflow-y-auto bg-ink/45 p-4 pt-8 pb-12 backdrop-blur-[2px]"
       role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -43,10 +43,10 @@ export default function Modal({ open, onClose, title, subtitle, children, size =
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative mt-0 w-full ${maxW} rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/25 ring-1 ring-slate-900/5`}
+        className={`relative mt-0 w-full ${maxW} rounded-2xl border border-slate-200/90 bg-surface shadow-2xl shadow-ink/25 ring-1 ring-ink/5`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-[1] flex items-start justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white px-5 py-4">
+        <div className="sticky top-0 z-[1] flex items-start justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-surface px-5 py-4">
           <div className="min-w-0">
             <h2 id="modal-title" className="text-lg font-semibold tracking-tight text-slate-900">
               {title}

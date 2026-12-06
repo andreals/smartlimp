@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const { login, loading } = useAuth();
@@ -33,9 +34,10 @@ export default function LoginPage() {
         className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-slate-300/35 blur-3xl"
         aria-hidden
       />
+      <ThemeToggle className="absolute right-4 top-4" />
       <div className="relative w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-2xl font-bold text-white shadow-lg shadow-brand-600/35 ring-4 ring-white/50">
+          <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-2xl font-bold text-white shadow-lg shadow-brand-600/35 ring-4 ring-surface/50">
             SL
           </div>
           <div>

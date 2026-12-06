@@ -103,7 +103,7 @@ function Via({ data, observacao }: { data: Impressao; observacao: string }) {
         </thead>
         <tbody>
           {data.pecas.map((p, i) => (
-            <tr key={i} className={`border-t border-slate-100 ${i % 2 !== 0 ? 'bg-slate-50' : 'bg-white'}`}>
+            <tr key={i} className={`border-t border-slate-100 ${i % 2 !== 0 ? 'bg-slate-50' : 'bg-surface'}`}>
               <td className="overflow-hidden px-1.5 py-1 text-center text-[13px] font-bold tabular-nums">
                 {p.quantidade}
               </td>
@@ -145,7 +145,7 @@ function Via({ data, observacao }: { data: Impressao; observacao: string }) {
               {formatBRL(data.acrescimo)}
             </td>
           </tr>
-          <tr className="border-t-2 border-slate-300 bg-white">
+          <tr className="border-t-2 border-slate-300 bg-surface">
             <td colSpan={2} className="overflow-hidden px-2 py-1.5 text-right text-[11px] font-semibold text-slate-600">
               Total de Peças:
             </td>
@@ -312,7 +312,7 @@ export default function ImprimirComandaPage() {
 
         <div
           id="comanda-via-unica"
-          className="overflVow-hidden rounded-2xl shadow-card print:rounded-none print:shadow-none"
+          className="theme-light overflow-hidden rounded-2xl bg-surface text-slate-800 shadow-card print:rounded-none print:shadow-none"
         >
           <Via data={data} observacao={observacao} />
         </div>

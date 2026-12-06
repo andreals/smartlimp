@@ -179,7 +179,7 @@ export default function AutocompleteSelect({
               maxHeight: menuRect.maxHeight,
               zIndex: 300000,
             }}
-            className="overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5"
+            className="overflow-auto rounded-xl border border-slate-200 bg-surface py-1 shadow-xl shadow-ink/10 ring-1 ring-ink/5"
           >
             {filtered.map((opt, i) => (
               <li key={opt.value} role="presentation">
