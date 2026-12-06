@@ -54,10 +54,18 @@ export default function AutocompleteSelect({
   const inputRef = useRef<HTMLInputElement>(null);
   const pickingRef = useRef(false);
 
+  // Opção de valor vazio (ex.: "Selecione um cliente") não vira texto do campo:
+  // aparece só como placeholder, para o usuário digitar sem precisar apagar.
   const selectedLabel = useMemo(() => {
+    if (value === '') return '';
     const o = options.find((x) => x.value === value);
     return o?.label ?? '';
   }, [options, value]);
+
+  const emptyOptionLabel = useMemo(
+    () => options.find((x) => x.value === '')?.label ?? '',
+    [options],
+  );
 
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(selectedLabel);
@@ -220,14 +228,17 @@ export default function AutocompleteSelect({
           aria-controls={listId}
           aria-autocomplete="list"
           disabled={disabled}
-          placeholder={placeholder}
+          placeholder={!open && value === '' && emptyOptionLabel ? emptyOptionLabel : placeholder}
           className="input mt-1 w-full cursor-text pr-10"
           value={text}
           onChange={(e) => {
             setText(e.target.value);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={(e) => {
+            setOpen(true);
+            e.currentTarget.select();
+          }}
           onBlur={() => {
             requestAnimationFrame(() => {
               if (pickingRef.current) return;
