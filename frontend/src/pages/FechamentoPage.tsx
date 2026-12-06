@@ -351,20 +351,29 @@ export default function FechamentoPage() {
                     )}
                   </>
                 )}
-                <div className="flex items-center justify-between gap-4">
-                  <label htmlFor="taxa-entrega" className="text-slate-600">
-                    Taxa de entrega (R$)
-                  </label>
-                  <input
-                    id="taxa-entrega"
-                    type="text"
-                    inputMode="decimal"
-                    className="input w-32 text-right"
-                    value={taxaEntrega}
-                    onChange={(e) => setTaxaEntrega(e.target.value)}
-                    onBlur={() => setTaxaEntrega(fmtDecimal(Math.max(0, valorTaxa)))}
-                  />
-                </div>
+                {resultado.valor_pago == null ? (
+                  <div className="flex items-center justify-between gap-4">
+                    <label htmlFor="taxa-entrega" className="text-slate-600">
+                      Taxa de entrega (R$)
+                    </label>
+                    <input
+                      id="taxa-entrega"
+                      type="text"
+                      inputMode="decimal"
+                      className="input w-32 text-right"
+                      value={taxaEntrega}
+                      onChange={(e) => setTaxaEntrega(e.target.value)}
+                      onBlur={() => setTaxaEntrega(fmtDecimal(Math.max(0, valorTaxa)))}
+                    />
+                  </div>
+                ) : (
+                  valorTaxa > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Taxa de entrega</span>
+                      <span className="font-medium">{formatBRL(valorTaxa)}</span>
+                    </div>
+                  )
+                )}
                 <div className="flex justify-between border-t border-slate-200 pt-2 font-semibold">
                   <span>
                     {resultado.antecipado ? 'A cobrar (excedente + avulsas + entrega)' : 'Total do Mês'}
