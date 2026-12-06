@@ -863,15 +863,12 @@ func lastDayOfMonth(t time.Time) string {
 }
 
 // comandaBillingPeriod define o intervalo (inclusive) para somar peças do pacote na impressão.
-// Antecipado: sempre mês civil da data da comanda (acumula todas as comandas do mês).
+// Antecipado: ciclo pelo dia de vencimento relativo à data da comanda, igual ao fechamento
+// (sem dia de vencimento, ou dia 1, cai no mês civil).
 // Demais fixos: ciclo pela frequência (mensal usa dia de vencimento relativo à data da comanda, não "hoje").
 func comandaBillingPeriod(dataRow time.Time, frequencia string, diaVencimento int64, antecipado string) (inicio, fim string) {
 	loc := dataRow.Location()
-	if antecipado == "S" {
-		first := time.Date(dataRow.Year(), dataRow.Month(), 1, 0, 0, 0, 0, loc)
-		return first.Format("2006-01-02"), first.AddDate(0, 1, -1).Format("2006-01-02")
-	}
-	if strings.TrimSpace(strings.ToLower(frequencia)) != "mensal" {
+	if antecipado != "S" && strings.TrimSpace(strings.ToLower(frequencia)) != "mensal" {
 		first := time.Date(dataRow.Year(), dataRow.Month(), 1, 0, 0, 0, 0, loc)
 		return first.Format("2006-01-02"), lastDayOfMonth(dataRow)
 	}

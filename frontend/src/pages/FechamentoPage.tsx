@@ -40,6 +40,14 @@ export default function FechamentoPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [valorPago, setValorPago] = useState('');
   const [editando, setEditando] = useState(false);
+  const [taxaEntrega, setTaxaEntrega] = useState('0,00');
+
+  const fmtDecimal = (n: number) => n.toFixed(2).replace('.', ',');
+
+  const aplicarResultado = (data: FechamentoOut) => {
+    setResultado(data);
+    setTaxaEntrega(fmtDecimal(data.taxa_entrega ?? 0));
+  };
 
   useEffect(() => {
     setIdCliente('');
@@ -64,7 +72,7 @@ export default function FechamentoPage() {
       const { data } = await api.get<FechamentoOut>('/financeiro/fechamento', {
         params: { id_cliente: idCliente, mes, ano },
       });
-      setResultado(data);
+      aplicarResultado(data);
     } catch (err) {
       toast.error(extractError(err, 'Erro ao buscar fechamento'));
     } finally {
@@ -80,14 +88,14 @@ export default function FechamentoPage() {
   const realizarFechamento = () => {
     if (!idCliente || !resultado) return;
     setEditando(false);
-    setValorPago(resultado.total.toFixed(2).replace('.', ','));
+    setValorPago(fmtDecimal(totalComTaxa));
     setModalOpen(true);
   };
 
   const editarFechamento = () => {
     if (!resultado?.valor_pago) return;
     setEditando(true);
-    setValorPago(resultado.valor_pago.toFixed(2).replace('.', ','));
+    setValorPago(fmtDecimal(resultado.valor_pago));
     setModalOpen(true);
   };
 
@@ -105,12 +113,13 @@ export default function FechamentoPage() {
         mes: Number(mes),
         ano: Number(ano),
         valor_pago: valor,
+        taxa_entrega: valorTaxa,
       });
       toast.success('Fechamento realizado com sucesso');
       const { data } = await api.get<FechamentoOut>('/financeiro/fechamento', {
         params: { id_cliente: idCliente, mes, ano },
       });
-      setResultado(data);
+      aplicarResultado(data);
     } catch (err) {
       toast.error(extractError(err, 'Erro ao realizar fechamento'));
     } finally {
@@ -135,10 +144,12 @@ export default function FechamentoPage() {
 
   const fmtData = (iso: string) => iso.split('-').reverse().join('/');
   const isFixo = resultado?.tipo_cliente === 'fixo' && !!resultado?.pacote;
+  const valorTaxa = parseValorPago(taxaEntrega);
+  const totalComTaxa = (resultado?.total ?? 0) + valorTaxa;
   const pendente =
     !!resultado &&
     (resultado.comandas.some((c) => c.efetuou_pagamento === 'N') ||
-      (resultado.antecipado && resultado.valor_pago == null && resultado.total > 0));
+      (resultado.antecipado && resultado.valor_pago == null && totalComTaxa > 0));
   const mesNome = MESES[Number(mes) - 1];
 
   return (
@@ -153,8 +164,10 @@ export default function FechamentoPage() {
         {resultado && (
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm">
-              <span className="text-slate-600">Total do mês</span>
-              <span className="font-semibold text-slate-900">{formatBRL(resultado.total)}</span>
+              <span className="text-slate-600">
+                Total do mês{valorTaxa > 0 ? ` (inclui taxa de entrega de ${formatBRL(valorTaxa)})` : ''}
+              </span>
+              <span className="font-semibold text-slate-900">{formatBRL(totalComTaxa)}</span>
             </div>
 
             <div>
@@ -338,9 +351,25 @@ export default function FechamentoPage() {
                     )}
                   </>
                 )}
-                <div className={`flex justify-between font-semibold ${isFixo ? 'border-t border-slate-200 pt-2' : ''}`}>
-                  <span>{resultado.antecipado ? 'A cobrar (excedente + avulsas)' : 'Total do Mês'}</span>
-                  <span>{formatBRL(resultado.total)}</span>
+                <div className="flex items-center justify-between gap-4">
+                  <label htmlFor="taxa-entrega" className="text-slate-600">
+                    Taxa de entrega (R$)
+                  </label>
+                  <input
+                    id="taxa-entrega"
+                    type="text"
+                    inputMode="decimal"
+                    className="input w-32 text-right"
+                    value={taxaEntrega}
+                    onChange={(e) => setTaxaEntrega(e.target.value)}
+                    onBlur={() => setTaxaEntrega(fmtDecimal(Math.max(0, valorTaxa)))}
+                  />
+                </div>
+                <div className="flex justify-between border-t border-slate-200 pt-2 font-semibold">
+                  <span>
+                    {resultado.antecipado ? 'A cobrar (excedente + avulsas + entrega)' : 'Total do Mês'}
+                  </span>
+                  <span>{formatBRL(totalComTaxa)}</span>
                 </div>
                 {resultado.valor_pago != null && (
                   <div className="flex justify-between text-emerald-700">

@@ -147,6 +147,7 @@ export interface FechamentoOut {
   valor_excedente: number;
   total: number;
   valor_pago: number | null;
+  taxa_entrega: number;
 }
 
 export type DashboardGranularidade = 'dia' | 'semana' | 'mes';

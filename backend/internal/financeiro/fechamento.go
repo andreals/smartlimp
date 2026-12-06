@@ -2,7 +2,6 @@ package financeiro
 
 import (
 	"database/sql"
-	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -30,19 +29,22 @@ func (h *Handler) ClientesFechamento(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dataInicio := fmt.Sprintf("%d-%02d-01", ano, mes)
-	lastDay := time.Date(ano, time.Month(mes+1), 0, 0, 0, 0, 0, time.Local).Day()
-	dataFim := fmt.Sprintf("%d-%02d-%02d", ano, mes, lastDay)
+	// Busca de forma ampla (início do mês anterior até o fim do mês selecionado) e filtra
+	// pelo período de fechamento de cada cliente, que pode seguir o dia de vencimento.
+	primeiro := time.Date(ano, time.Month(mes), 1, 0, 0, 0, 0, time.Local)
+	buscaInicio := primeiro.AddDate(0, -1, 0).Format("2006-01-02")
+	buscaFim := primeiro.AddDate(0, 1, -1).Format("2006-01-02")
 
 	rows, err := h.db.Query(`
-		SELECT DISTINCT ON (cl.nome) cl.id, cl.nome,
-		       COALESCE(cl.celular, ''), COALESCE(cl.telefone, ''), COALESCE(cl.bairro, '')
+		SELECT DISTINCT cl.id, cl.nome,
+		       COALESCE(cl.celular, ''), COALESCE(cl.telefone, ''), COALESCE(cl.bairro, ''),
+		       cl.tipo::text, COALESCE(cl.dia_vencimento, 0), TO_CHAR(c.data, 'YYYY-MM-DD')
 		FROM comandas c
 		JOIN clientes cl ON c.id_cliente = cl.id
 		WHERE c.data BETWEEN $1 AND $2
 		  AND ($3 = '' OR cl.tipo::text = $3)
-		ORDER BY cl.nome
-	`, dataInicio, dataFim, tipoCliente)
+		ORDER BY cl.nome, cl.id
+	`, buscaInicio, buscaFim, tipoCliente)
 	if err != nil {
 		httpx.Error(w, r, http.StatusInternalServerError, "erro ao consultar clientes", err)
 		return
@@ -50,13 +52,30 @@ func (h *Handler) ClientesFechamento(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	out := []ClienteFechamento{}
+	incluidos := map[int64]bool{}
 	for rows.Next() {
-		var c ClienteFechamento
-		if err := rows.Scan(&c.ID, &c.Nome, &c.Celular, &c.Telefone, &c.Bairro); err != nil {
+		var (
+			c             ClienteFechamento
+			tipo, data    string
+			diaVencimento int64
+		)
+		if err := rows.Scan(&c.ID, &c.Nome, &c.Celular, &c.Telefone, &c.Bairro, &tipo, &diaVencimento, &data); err != nil {
 			httpx.Error(w, r, http.StatusInternalServerError, "erro ao ler clientes", err)
 			return
 		}
+		if incluidos[c.ID] {
+			continue
+		}
+		inicio, fim := periodoFechamento(ano, mes, tipo, diaVencimento)
+		if data < inicio || data > fim {
+			continue
+		}
+		incluidos[c.ID] = true
 		out = append(out, c)
+	}
+	if err := rows.Err(); err != nil {
+		httpx.Error(w, r, http.StatusInternalServerError, "erro ao ler clientes", err)
+		return
 	}
 	httpx.JSON(w, http.StatusOK, out)
 }
@@ -86,6 +105,7 @@ type FechamentoOut struct {
 	ValorExcedente   float64             `json:"valor_excedente"`
 	Total            float64             `json:"total"`
 	ValorPago        *float64            `json:"valor_pago"`
+	TaxaEntrega      float64             `json:"taxa_entrega"`
 }
 
 func (h *Handler) Fechamento(w http.ResponseWriter, r *http.Request) {
@@ -123,7 +143,7 @@ func (h *Handler) Fechamento(w http.ResponseWriter, r *http.Request) {
 	}
 
 	isFixo := clienteTipo == "fixo" && tipoPacote != ""
-	dataInicio, dataFim := periodoFechamento(ano, mes, clienteTipo, antecipado, diaVencimento)
+	dataInicio, dataFim := periodoFechamento(ano, mes, clienteTipo, diaVencimento)
 
 	var rows *sql.Rows
 	if isFixo {
@@ -206,8 +226,8 @@ func (h *Handler) Fechamento(w http.ResponseWriter, r *http.Request) {
 
 	var vp sql.NullFloat64
 	_ = h.db.QueryRow(`
-		SELECT valor_pago FROM fechamentos WHERE id_cliente = $1 AND mes = $2 AND ano = $3
-	`, idCliente, mes, ano).Scan(&vp)
+		SELECT valor_pago, taxa_entrega::float8 FROM fechamentos WHERE id_cliente = $1 AND mes = $2 AND ano = $3
+	`, idCliente, mes, ano).Scan(&vp, &out.TaxaEntrega)
 	if vp.Valid {
 		v := vp.Float64
 		out.ValorPago = &v
@@ -218,10 +238,11 @@ func (h *Handler) Fechamento(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Fechar(w http.ResponseWriter, r *http.Request) {
 	type payload struct {
-		IDCliente int64    `json:"id_cliente"`
-		Mes       int      `json:"mes"`
-		Ano       int      `json:"ano"`
-		ValorPago *float64 `json:"valor_pago"`
+		IDCliente   int64    `json:"id_cliente"`
+		Mes         int      `json:"mes"`
+		Ano         int      `json:"ano"`
+		ValorPago   *float64 `json:"valor_pago"`
+		TaxaEntrega float64  `json:"taxa_entrega"`
 	}
 	var p payload
 	if err := httpx.Decode(r, &p); err != nil {
@@ -232,19 +253,23 @@ func (h *Handler) Fechar(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusBadRequest, "parâmetros inválidos")
 		return
 	}
+	if p.TaxaEntrega < 0 {
+		httpx.Error(w, r, http.StatusBadRequest, "taxa de entrega inválida")
+		return
+	}
 
 	var (
-		clienteTipo, antecipado string
-		diaVencimento           int64
+		clienteTipo   string
+		diaVencimento int64
 	)
 	if err := h.db.QueryRow(`
-		SELECT tipo::text, antecipado::text, COALESCE(dia_vencimento, 0)
+		SELECT tipo::text, COALESCE(dia_vencimento, 0)
 		FROM clientes WHERE id = $1
-	`, p.IDCliente).Scan(&clienteTipo, &antecipado, &diaVencimento); err != nil {
+	`, p.IDCliente).Scan(&clienteTipo, &diaVencimento); err != nil {
 		httpx.Error(w, r, http.StatusBadRequest, "cliente inválido")
 		return
 	}
-	dataInicio, dataFim := periodoFechamento(p.Ano, p.Mes, clienteTipo, antecipado, diaVencimento)
+	dataInicio, dataFim := periodoFechamento(p.Ano, p.Mes, clienteTipo, diaVencimento)
 
 	tx, err := h.db.Begin()
 	if err != nil {
@@ -264,11 +289,11 @@ func (h *Handler) Fechar(w http.ResponseWriter, r *http.Request) {
 
 	if p.ValorPago != nil {
 		if _, err = tx.Exec(`
-			INSERT INTO fechamentos(id_cliente, mes, ano, valor_pago)
-			VALUES ($1, $2, $3, $4)
+			INSERT INTO fechamentos(id_cliente, mes, ano, valor_pago, taxa_entrega)
+			VALUES ($1, $2, $3, $4, $5)
 			ON CONFLICT (id_cliente, mes, ano)
-			DO UPDATE SET valor_pago = EXCLUDED.valor_pago, data_registro = NOW()
-		`, p.IDCliente, p.Mes, p.Ano, *p.ValorPago); err != nil {
+			DO UPDATE SET valor_pago = EXCLUDED.valor_pago, taxa_entrega = EXCLUDED.taxa_entrega, data_registro = NOW()
+		`, p.IDCliente, p.Mes, p.Ano, *p.ValorPago, p.TaxaEntrega); err != nil {
 			httpx.Error(w, r, http.StatusInternalServerError, "erro ao registrar valor pago", err)
 			return
 		}
@@ -281,11 +306,11 @@ func (h *Handler) Fechar(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-// periodoFechamento: fixo, não antecipado, com dia de vencimento > 1 fecha do dia de vencimento
-// do mês anterior até o dia anterior ao vencimento do mês selecionado (mesma regra da impressão).
+// periodoFechamento: fixo (antecipado ou não) com dia de vencimento > 1 fecha do dia de vencimento
+// do mês anterior até o dia anterior ao vencimento do mês selecionado.
 // Demais casos usam o mês civil.
-func periodoFechamento(ano, mes int, tipo, antecipado string, diaVencimento int64) (inicio, fim string) {
-	if tipo == "fixo" && antecipado != "S" && diaVencimento > 1 && diaVencimento <= 31 {
+func periodoFechamento(ano, mes int, tipo string, diaVencimento int64) (inicio, fim string) {
+	if tipo == "fixo" && diaVencimento > 1 && diaVencimento <= 31 {
 		venc := vencimentoNoMes(ano, time.Month(mes), int(diaVencimento))
 		prev := time.Date(ano, time.Month(mes), 1, 0, 0, 0, 0, time.Local).AddDate(0, -1, 0)
 		ini := vencimentoNoMes(prev.Year(), prev.Month(), int(diaVencimento))
