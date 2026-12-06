@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import ThemeToggle from '@/components/ThemeToggle';
+import UserMenu from '@/components/UserMenu';
 
 const navMain = [
   { to: '/comanda', label: 'Comanda', icon: 'shopping-cart' },
@@ -78,14 +78,6 @@ const icons: Record<string, JSX.Element> = {
   ),
 };
 
-function initials(nome: string | undefined) {
-  if (!nome?.trim()) return '?';
-  const parts = nome.trim().split(/\s+/);
-  const a = parts[0]?.[0] ?? '';
-  const b = parts.length > 1 ? parts[parts.length - 1][0] : '';
-  return (a + b).toUpperCase();
-}
-
 export default function Layout() {
   const { usuario, logout } = useAuth();
   const navigate = useNavigate();
@@ -143,23 +135,8 @@ export default function Layout() {
               </div>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-            <div className="hidden items-center gap-3 sm:flex">
-              <div
-                className="grid h-9 w-9 place-items-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600"
-                aria-hidden
-              >
-                {initials(usuario?.nome)}
-              </div>
-              <div className="text-right">
-                <div className="max-w-[10rem] truncate text-sm font-semibold text-slate-800">{usuario?.nome}</div>
-                <div className="text-xs text-slate-500">@{usuario?.login}</div>
-              </div>
-            </div>
-            <ThemeToggle />
-            <button type="button" onClick={handleLogout} className="btn-secondary !py-2 !px-3 text-sm">
-              Sair
-            </button>
+          <div className="flex shrink-0 items-center">
+            <UserMenu nome={usuario?.nome} login={usuario?.login} onLogout={handleLogout} />
           </div>
         </div>
       </header>
